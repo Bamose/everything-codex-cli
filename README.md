@@ -1,256 +1,157 @@
-# Everything Claude Code
+# Everything Codex CLI
 
-**The complete collection of Claude Code configs from an Anthropic hackathon winner.**
+Production-ready Codex CLI rules and skills for consistent, high-quality coding.
 
-This repo contains production-ready agents, skills, hooks, commands, rules, and MCP configurations that I use daily with Claude Code. These configs evolved over 10+ months of intensive use building real products.
-
----
-
-## Read the Full Guide First
-
-**Before diving into these configs, read the complete guide on X:**
-
-
-<img width="592" height="445" alt="image" src="https://github.com/user-attachments/assets/1a471488-59cc-425b-8345-5245c7efbcef" />
-
-
-**[The Shorthand Guide to Everything Claude Code](https://x.com/affaanmustafa/status/2012378465664745795)**
-
-
-
-The guide explains:
-- What each config type does and when to use it
-- How to structure your Claude Code setup
-- Context window management (critical for performance)
-- Parallel workflows and advanced techniques
-- The philosophy behind these configs
-
-**This repo is configs only! Tips, tricks and more examples are in my X articles and videos (links will be appended to this readme as it evolves).**
+This repo is a Codex-first replacement of the original Claude config set. It keeps the best workflows but ships them in Codex-compatible formats.
 
 ---
 
 ## What's Inside
 
 ```
-everything-claude-code/
-|-- agents/           # Specialized subagents for delegation
-|   |-- planner.md           # Feature implementation planning
-|   |-- architect.md         # System design decisions
-|   |-- tdd-guide.md         # Test-driven development
-|   |-- code-reviewer.md     # Quality and security review
-|   |-- security-reviewer.md # Vulnerability analysis
-|   |-- build-error-resolver.md
-|   |-- e2e-runner.md        # Playwright E2E testing
-|   |-- refactor-cleaner.md  # Dead code cleanup
-|   |-- doc-updater.md       # Documentation sync
-|
-|-- skills/           # Workflow definitions and domain knowledge
-|   |-- coding-standards.md         # Language best practices
-|   |-- backend-patterns.md         # API, database, caching patterns
-|   |-- frontend-patterns.md        # React, Next.js patterns
-|   |-- project-guidelines-example.md # Example project-specific skill
-|   |-- tdd-workflow/               # TDD methodology
-|   |-- security-review/            # Security checklist
-|   |-- clickhouse-io.md            # ClickHouse analytics
-|
-|-- commands/         # Slash commands for quick execution
-|   |-- tdd.md              # /tdd - Test-driven development
-|   |-- plan.md             # /plan - Implementation planning
-|   |-- e2e.md              # /e2e - E2E test generation
-|   |-- code-review.md      # /code-review - Quality review
-|   |-- build-fix.md        # /build-fix - Fix build errors
-|   |-- refactor-clean.md   # /refactor-clean - Dead code removal
-|   |-- test-coverage.md    # /test-coverage - Coverage analysis
-|   |-- update-codemaps.md  # /update-codemaps - Refresh docs
-|   |-- update-docs.md      # /update-docs - Sync documentation
-|
-|-- rules/            # Always-follow guidelines
-|   |-- security.md         # Mandatory security checks
-|   |-- coding-style.md     # Immutability, file organization
-|   |-- testing.md          # TDD, 80% coverage requirement
-|   |-- git-workflow.md     # Commit format, PR process
-|   |-- agents.md           # When to delegate to subagents
-|   |-- performance.md      # Model selection, context management
-|   |-- patterns.md         # API response formats, hooks
-|   |-- hooks.md            # Hook documentation
-|
-|-- hooks/            # Trigger-based automations
-|   |-- hooks.json          # PreToolUse, PostToolUse, Stop hooks
-|
-|-- mcp-configs/      # MCP server configurations
-|   |-- mcp-servers.json    # GitHub, Supabase, Vercel, Railway, etc.
-|
-|-- plugins/          # Plugin ecosystem documentation
-|   |-- README.md           # Plugins, marketplaces, skills guide
-|
-|-- examples/         # Example configurations
-    |-- CLAUDE.md           # Example project-level config
-    |-- user-CLAUDE.md      # Example user-level config (~/.claude/CLAUDE.md)
-    |-- statusline.json     # Custom status line config
+everything-codex/
+|-- AGENTS.md              # Global rules loaded by Codex for this project
+|-- skills/                # Codex skills (each in its own folder)
+|   |-- planner/SKILL.md
+|   |-- architect/SKILL.md
+|   |-- code-reviewer/SKILL.md
+|   |-- build-error-resolver/SKILL.md
+|   |-- e2e-runner/SKILL.md
+|   |-- refactor-cleaner/SKILL.md
+|   |-- doc-updater/SKILL.md
+|   |-- backend-patterns/SKILL.md
+|   |-- frontend-patterns/SKILL.md
+|   |-- coding-standards/SKILL.md
+|   |-- clickhouse-io/SKILL.md
+|   |-- project-guidelines-example/SKILL.md
+|   |-- tdd-workflow/SKILL.md
+|   |-- security-review/SKILL.md
 ```
 
 ---
 
 ## Quick Start
 
-### 1. Copy what you need
+1) Clone the repo
 
 ```bash
-# Clone the repo
-git clone https://github.com/affaan-m/everything-claude-code.git
-
-# Copy agents to your Claude config
-cp everything-claude-code/agents/*.md ~/.claude/agents/
-
-# Copy rules
-cp everything-claude-code/rules/*.md ~/.claude/rules/
-
-# Copy commands
-cp everything-claude-code/commands/*.md ~/.claude/commands/
-
-# Copy skills
-cp -r everything-claude-code/skills/* ~/.claude/skills/
+git clone <repo-url>
 ```
 
-### 2. Add hooks to settings.json
+2) Copy `AGENTS.md` and `skills/` into your project
 
-Copy the hooks from `hooks/hooks.json` to your `~/.claude/settings.json`.
+```bash
+cp -r <repo-dir>/AGENTS.md /path/to/your/project/
+cp -r <repo-dir>/skills /path/to/your/project/
+```
 
-### 3. Configure MCPs
+3) Run Codex CLI inside your project
 
-Copy desired MCP servers from `mcp-configs/mcp-servers.json` to your `~/.claude.json`.
+Codex will automatically load `AGENTS.md` and any matching skills in `skills/`.
 
-**Important:** Replace `YOUR_*_HERE` placeholders with your actual API keys.
+---
 
-### 4. Read the guide
+## Using This In Your Repo (Detailed)
 
-Seriously, [read the guide](https://x.com/affaanmustafa/status/2012378465664745795). These configs make 10x more sense with context.
+### 1) Place files at the repo root
+
+Codex loads rules and skills from your project root:
+
+```
+your-repo/
+|-- AGENTS.md
+|-- skills/
+    |-- <skill-name>/
+        |-- SKILL.md
+```
+
+### 2) Keep only the skills you need
+
+To reduce context and improve speed, delete unused skills. Recommended core set:
+
+```
+skills/
+  planner/
+  tdd-workflow/
+  code-reviewer/
+  security-review/
+  build-error-resolver/
+```
+
+### 3) Customize global rules (AGENTS.md)
+
+Edit `AGENTS.md` to fit your project. Common tweaks:
+- Change coverage thresholds
+- Adjust coding-style constraints
+- Add domain-specific rules
+- Remove rules that do not apply
+
+### 4) Customize skill triggers
+
+Codex uses the frontmatter `name` and `description` to decide when to activate a skill.
+If a skill is not triggering, make the description more explicit or mention the skill
+name directly in your prompt.
+
+Example prompt:
+```
+Use the tdd-workflow skill and write tests first for this feature.
+```
+
+### 5) Split large skills into references
+
+If a `SKILL.md` gets too long, move deep examples into:
+
+```
+skills/<skill-name>/references/
+```
+
+Then add a short pointer in `SKILL.md` telling Codex when to open that reference.
+
+---
+
+## How Codex Uses This Repo
+
+- `AGENTS.md` is always loaded as global rules.
+- `skills/<name>/SKILL.md` is loaded only when it matches your request.
+- Codex does not use `agents/`, `commands/`, `rules/`, `hooks/`, or `plugins`.
+
+---
+
+## Example Prompts
+
+- "Plan a migration to Postgres and list steps." (planner)
+- "Fix this failing build with minimal diffs." (build-error-resolver)
+- "Write unit and integration tests before implementing this feature." (tdd-workflow)
+- "Review this change for security and correctness." (security-review or code-reviewer)
+
+---
+
+## Maintenance
+
+- Add new skills under `skills/<name>/SKILL.md`.
+- Keep `SKILL.md` short; move long docs into `references/`.
+- Remove unused skills to keep Codex fast and focused.
 
 ---
 
 ## Key Concepts
 
-### Agents
+### AGENTS.md (Global Rules)
 
-Subagents handle delegated tasks with limited scope. Example:
-
-```markdown
----
-name: code-reviewer
-description: Reviews code for quality, security, and maintainability
-tools: Read, Grep, Glob, Bash
-model: opus
----
-
-You are a senior code reviewer...
-```
+`AGENTS.md` is always loaded. It defines security, testing, and code-quality rules Codex should follow for every task.
 
 ### Skills
 
-Skills are workflow definitions invoked by commands or agents:
-
-```markdown
-# TDD Workflow
-
-1. Define interfaces first
-2. Write failing tests (RED)
-3. Implement minimal code (GREEN)
-4. Refactor (IMPROVE)
-5. Verify 80%+ coverage
-```
-
-### Hooks
-
-Hooks fire on tool events. Example - warn about console.log:
-
-```json
-{
-  "matcher": "tool == \"Edit\" && tool_input.file_path matches \"\\\\.(ts|tsx|js|jsx)$\"",
-  "hooks": [{
-    "type": "command",
-    "command": "#!/bin/bash\ngrep -n 'console\\.log' \"$file_path\" && echo '[Hook] Remove console.log' >&2"
-  }]
-}
-```
-
-### Rules
-
-Rules are always-follow guidelines. Keep them modular:
+Skills are specialized workflows stored at:
 
 ```
-~/.claude/rules/
-  security.md      # No hardcoded secrets
-  coding-style.md  # Immutability, file limits
-  testing.md       # TDD, coverage requirements
+skills/<skill-name>/SKILL.md
 ```
+
+Codex activates skills automatically when a request matches the skill description. You can also explicitly mention a skill by name in your prompt.
 
 ---
 
 ## Contributing
 
-**Contributions are welcome and encouraged.**
-
-This repo is meant to be a community resource. If you have:
-- Useful agents or skills
-- Clever hooks
-- Better MCP configurations
-- Improved rules
-
-Please contribute! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
-### Ideas for Contributions
-
-- Language-specific skills (Python, Go, Rust patterns)
-- Framework-specific configs (Django, Rails, Laravel)
-- DevOps agents (Kubernetes, Terraform, AWS)
-- Testing strategies (different frameworks)
-- Domain-specific knowledge (ML, data engineering, mobile)
-
----
-
-## Background
-
-I've been using Claude Code since the experimental rollout. Won the Anthropic x Forum Ventures hackathon in Sep 2025 building [zenith.chat](https://zenith.chat) with [@DRodriguezFX](https://x.com/DRodriguezFX) - entirely using Claude Code.
-
-These configs are battle-tested across multiple production applications.
-
----
-
-## Important Notes
-
-### Context Window Management
-
-**Critical:** Don't enable all MCPs at once. Your 200k context window can shrink to 70k with too many tools enabled.
-
-Rule of thumb:
-- Have 20-30 MCPs configured
-- Keep under 10 enabled per project
-- Under 80 tools active
-
-Use `disabledMcpServers` in project config to disable unused ones.
-
-### Customization
-
-These configs work for my workflow. You should:
-1. Start with what resonates
-2. Modify for your stack
-3. Remove what you don't use
-4. Add your own patterns
-
----
-
-## Links
-
-- **Full Guide:** [The Shorthand Guide to Everything Claude Code](https://x.com/affaanmustafa/status/2012378465664745795)
-- **Follow:** [@affaanmustafa](https://x.com/affaanmustafa)
-- **zenith.chat:** [zenith.chat](https://zenith.chat)
-
----
-
-## License
-
-MIT - Use freely, modify as needed, contribute back if you can.
-
----
-
-**Star this repo if it helps. Read the guide. Build something great.**
+Contributions are welcome. See `CONTRIBUTING.md` for details on adding or updating Codex skills.

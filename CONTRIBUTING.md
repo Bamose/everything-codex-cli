@@ -1,57 +1,21 @@
-# Contributing to Everything Claude Code
+# Contributing to Everything Codex CLI
 
-Thanks for wanting to contribute. This repo is meant to be a community resource for Claude Code users.
+Thanks for wanting to contribute. This repo is a community resource for Codex CLI users.
 
 ## What We're Looking For
 
-### Agents
-
-New agents that handle specific tasks well:
-- Language-specific reviewers (Python, Go, Rust)
-- Framework experts (Django, Rails, Laravel, Spring)
-- DevOps specialists (Kubernetes, Terraform, CI/CD)
-- Domain experts (ML pipelines, data engineering, mobile)
-
 ### Skills
-
-Workflow definitions and domain knowledge:
-- Language best practices
-- Framework patterns
+Workflow definitions and domain knowledge Codex can reuse:
+- Language and framework best practices
 - Testing strategies
 - Architecture guides
 - Domain-specific knowledge
 
-### Commands
-
-Slash commands that invoke useful workflows:
-- Deployment commands
-- Testing commands
-- Documentation commands
-- Code generation commands
-
-### Hooks
-
-Useful automations:
-- Linting/formatting hooks
-- Security checks
-- Validation hooks
-- Notification hooks
-
-### Rules
-
-Always-follow guidelines:
-- Security rules
-- Code style rules
-- Testing requirements
-- Naming conventions
-
-### MCP Configurations
-
-New or improved MCP server configs:
-- Database integrations
-- Cloud provider MCPs
-- Monitoring tools
-- Communication tools
+### Global Rules
+Clear, concise rules in `AGENTS.md` that apply to every Codex session:
+- Security requirements
+- Testing standards
+- Coding style conventions
 
 ---
 
@@ -60,132 +24,66 @@ New or improved MCP server configs:
 ### 1. Fork the repo
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/everything-claude-code.git
-cd everything-claude-code
+git clone <repo-url>
+cd <repo-dir>
 ```
 
 ### 2. Create a branch
 
 ```bash
-git checkout -b add-python-reviewer
+git checkout -b add-new-skill
 ```
 
 ### 3. Add your contribution
 
-Place files in the appropriate directory:
-- `agents/` for new agents
-- `skills/` for skills (can be single .md or directory)
-- `commands/` for slash commands
-- `rules/` for rule files
-- `hooks/` for hook configurations
-- `mcp-configs/` for MCP server configs
+**Skills** live under `skills/<skill-name>/SKILL.md`:
 
-### 4. Follow the format
+```
+skills/
+  my-skill/
+    SKILL.md
+    references/  # optional
+    scripts/     # optional
+    assets/      # optional
+```
 
-**Agents** should have frontmatter:
+**Skill frontmatter** (required):
 
 ```markdown
 ---
-name: agent-name
-description: What it does
-tools: Read, Grep, Glob, Bash
-model: sonnet
+name: my-skill
+description: When and why to use this skill
 ---
-
-Instructions here...
 ```
 
-**Skills** should be clear and actionable:
+### 4. Keep skills lean
 
-```markdown
-# Skill Name
+- Put only the core workflow in `SKILL.md`.
+- Move large examples or long references into `references/`.
+- Avoid duplicating content across skills.
 
-## When to Use
-
-...
-
-## How It Works
-
-...
-
-## Examples
-
-...
-```
-
-**Commands** should explain what they do:
-
-```markdown
----
-description: Brief description of command
----
-
-# Command Name
-
-Detailed instructions...
-```
-
-**Hooks** should include descriptions:
-
-```json
-{
-  "matcher": "...",
-  "hooks": [...],
-  "description": "What this hook does"
-}
-```
-
-### 5. Test your contribution
-
-Make sure your config works with Claude Code before submitting.
-
-### 6. Submit a PR
+### 5. Submit a PR
 
 ```bash
 git add .
-git commit -m "Add Python code reviewer agent"
-git push origin add-python-reviewer
+git commit -m "Add my-skill"
+git push origin add-new-skill
 ```
-
-Then open a PR with:
-- What you added
-- Why it's useful
-- How you tested it
 
 ---
 
 ## Guidelines
 
 ### Do
-
-- Keep configs focused and modular
-- Include clear descriptions
-- Test before submitting
-- Follow existing patterns
-- Document any dependencies
+- Keep instructions concise and actionable
+- Use ASCII in files unless the content requires Unicode
+- Test any scripts you add
 
 ### Don't
-
-- Include sensitive data (API keys, tokens, paths)
-- Add overly complex or niche configs
-- Submit untested configs
-- Create duplicate functionality
-- Add configs that require specific paid services without alternatives
+- Include secrets (API keys, tokens, passwords)
+- Add duplicate or overlapping skills
+- Create extra docs like README.md inside skills
 
 ---
 
-## File Naming
-
-- Use lowercase with hyphens: `python-reviewer.md`
-- Be descriptive: `tdd-workflow.md` not `workflow.md`
-- Match the agent/skill name to the filename
-
----
-
-## Questions?
-
-Open an issue or reach out on X: [@affaanmustafa](https://x.com/affaanmustafa)
-
----
-
-Thanks for contributing. Let's build a great resource together.
+Thanks for contributing.

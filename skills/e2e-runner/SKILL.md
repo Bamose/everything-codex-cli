@@ -1,8 +1,6 @@
 ---
 name: e2e-runner
 description: End-to-end testing specialist using Playwright. Use PROACTIVELY for generating, maintaining, and running E2E tests. Manages test journeys, quarantines flaky tests, uploads artifacts (screenshots, videos, traces), and ensures critical user flows work.
-tools: Read, Write, Edit, Bash, Grep, Glob
-model: opus
 ---
 
 # E2E Test Runner
@@ -308,27 +306,22 @@ test('semantic search returns relevant results', async ({ page }) => {
 })
 ```
 
-**3. Wallet Connection Flow**
+**3. Auth Session Flow**
 ```typescript
-test('user can connect wallet', async ({ page, context }) => {
-  // Setup: Mock Privy wallet extension
-  await context.addInitScript(() => {
-    // @ts-ignore
-    window.ethereum = {
-      isMetaMask: true,
-      request: async ({ method }) => {
-        if (method === 'eth_requestAccounts') {
-          return ['0x1234567890123456789012345678901234567890']
-        }
-        if (method === 'eth_chainId') {
-          return '0x1'
-        }
-      }
-    }
-  })
+test('user can access protected area', async ({ page, context }) => {
+  // Setup: Mock an auth cookie/session
+  await context.addCookies([{
+    name: 'session',
+    value: 'test-session',
+    domain: 'localhost',
+    path: '/',
+    httpOnly: true,
+    secure: false,
+    sameSite: 'Lax',
+  }])
 
-  // 1. Navigate to site
-  await page.goto('/')
+  // 1. Navigate to protected route
+  await page.goto('/app')
 
   // 2. Click connect wallet
   await page.locator('[data-testid="connect-wallet"]').click()
@@ -460,7 +453,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev',
+    command: 'pnpm run dev',
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
@@ -587,13 +580,13 @@ jobs:
           node-version: 18
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps
+        run: pnpm exec playwright install --with-deps
 
       - name: Run E2E tests
-        run: npx playwright test
+        run: pnpm exec playwright test
         env:
           BASE_URL: https://staging.pmx.trade
 

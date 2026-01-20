@@ -1,6 +1,6 @@
 ---
 name: backend-patterns
-description: Backend architecture patterns, API design, database optimization, and server-side best practices for Node.js, Express, and Next.js API routes.
+description: Backend architecture patterns, API design, database optimization, and server-side best practices for Hono, Cloudflare Workers, and Next.js Route Handlers.
 ---
 
 # Backend Development Patterns
@@ -36,22 +36,23 @@ interface MarketRepository {
   delete(id: string): Promise<void>
 }
 
-class SupabaseMarketRepository implements MarketRepository {
+import { eq } from 'drizzle-orm'
+import { db } from '@/db'
+import { markets } from '@/db/schema'
+
+class PostgresMarketRepository implements MarketRepository {
   async findAll(filters?: MarketFilters): Promise<Market[]> {
-    let query = supabase.from('markets').select('*')
+    let query = db.select().from(markets)
 
     if (filters?.status) {
-      query = query.eq('status', filters.status)
+      query = query.where(eq(markets.status, filters.status))
     }
 
     if (filters?.limit) {
       query = query.limit(filters.limit)
     }
 
-    const { data, error } = await query
-
-    if (error) throw new Error(error.message)
-    return data
+    return await query
   }
 
   // Other methods...
@@ -90,28 +91,31 @@ class MarketService {
 ### Middleware Pattern
 
 ```typescript
+import { Hono } from 'hono'
+import { verifyToken } from '@/lib/auth'
+
+const app = new Hono()
+
 // Request/response processing pipeline
-export function withAuth(handler: NextApiHandler): NextApiHandler {
-  return async (req, res) => {
-    const token = req.headers.authorization?.replace('Bearer ', '')
+app.use('*', async (c, next) => {
+  const token = c.req.header('Authorization')?.replace('Bearer ', '')
 
-    if (!token) {
-      return res.status(401).json({ error: 'Unauthorized' })
-    }
-
-    try {
-      const user = await verifyToken(token)
-      req.user = user
-      return handler(req, res)
-    } catch (error) {
-      return res.status(401).json({ error: 'Invalid token' })
-    }
+  if (!token) {
+    return c.json({ error: 'Unauthorized' }, 401)
   }
-}
 
-// Usage
-export default withAuth(async (req, res) => {
-  // Handler has access to req.user
+  try {
+    const user = await verifyToken(token)
+    c.set('user', user)
+    await next()
+  } catch (error) {
+    return c.json({ error: 'Invalid token' }, 401)
+  }
+})
+
+app.get('/protected', (c) => {
+  const user = c.get('user')
+  return c.json({ ok: true, user })
 })
 ```
 
@@ -120,18 +124,25 @@ export default withAuth(async (req, res) => {
 ### Query Optimization
 
 ```typescript
+import { desc, eq } from 'drizzle-orm'
+import { db } from '@/db'
+import { markets } from '@/db/schema'
+
 // ✅ GOOD: Select only needed columns
-const { data } = await supabase
-  .from('markets')
-  .select('id, name, status, volume')
-  .eq('status', 'active')
-  .order('volume', { ascending: false })
+const rows = await db
+  .select({
+    id: markets.id,
+    name: markets.name,
+    status: markets.status,
+    volume: markets.volume,
+  })
+  .from(markets)
+  .where(eq(markets.status, 'active'))
+  .orderBy(desc(markets.volume))
   .limit(10)
 
 // ❌ BAD: Select everything
-const { data } = await supabase
-  .from('markets')
-  .select('*')
+const allRows = await db.select().from(markets)
 ```
 
 ### N+1 Query Prevention
@@ -157,39 +168,27 @@ markets.forEach(market => {
 ### Transaction Pattern
 
 ```typescript
+import { db } from '@/db'
+import { markets, positions } from '@/db/schema'
+
 async function createMarketWithPosition(
   marketData: CreateMarketDto,
   positionData: CreatePositionDto
 ) {
-  // Use Supabase transaction
-  const { data, error } = await supabase.rpc('create_market_with_position', {
-    market_data: marketData,
-    position_data: positionData
+  return await db.transaction(async (tx) => {
+    const [market] = await tx
+      .insert(markets)
+      .values(marketData)
+      .returning()
+
+    await tx.insert(positions).values({
+      ...positionData,
+      marketId: market.id,
+    })
+
+    return { success: true, marketId: market.id }
   })
-
-  if (error) throw new Error('Transaction failed')
-  return data
 }
-
-// SQL function in Supabase
-CREATE OR REPLACE FUNCTION create_market_with_position(
-  market_data jsonb,
-  position_data jsonb
-)
-RETURNS jsonb
-LANGUAGE plpgsql
-AS $$
-BEGIN
-  -- Start transaction automatically
-  INSERT INTO markets VALUES (market_data);
-  INSERT INTO positions VALUES (position_data);
-  RETURN jsonb_build_object('success', true);
-EXCEPTION
-  WHEN OTHERS THEN
-    -- Rollback happens automatically
-    RETURN jsonb_build_object('success', false, 'error', SQLERRM);
-END;
-$$;
 ```
 
 ## Caching Strategies

@@ -1,8 +1,6 @@
 ---
 name: refactor-cleaner
 description: Dead code cleanup and consolidation specialist. Use PROACTIVELY for removing unused code, duplicates, and refactoring. Runs analysis tools (knip, depcheck, ts-prune) to identify dead code and safely removes it.
-tools: Read, Write, Edit, Bash, Grep, Glob
-model: opus
 ---
 
 # Refactor & Dead Code Cleaner
@@ -192,12 +190,11 @@ components/Button.tsx (with variant prop)
 ## Example Project-Specific Rules
 
 **CRITICAL - NEVER REMOVE:**
-- Privy authentication code
-- Solana wallet integration
-- Supabase database clients
-- Redis/OpenAI semantic search
-- Market trading logic
-- Real-time subscription handlers
+- better-auth authentication flows
+- Drizzle schema and migrations (apps/api/src/db)
+- Hono route registration (apps/api/src/routes)
+- Cloudflare bindings/config (apps/*/wrangler.jsonc)
+- Shared types and utilities (packages/shared)
 
 **SAFE TO REMOVE:**
 - Old unused components in components/ folder
@@ -207,9 +204,9 @@ components/Button.tsx (with variant prop)
 - Unused TypeScript types/interfaces
 
 **ALWAYS VERIFY:**
-- Semantic search functionality (lib/redis.js, lib/openai.js)
-- Market data fetching (api/markets/*, api/market/[slug]/)
-- Authentication flows (HeaderWallet.tsx, UserMenu.tsx)
+- API route behavior (apps/api/src/routes)
+- Auth middleware (apps/app/src/middleware.ts, apps/website/src/middleware.ts)
+- Type generation scripts (scripts/generate-rpc-client.ts)
 - Trading functionality (Meteora SDK integration)
 
 ## Pull Request Template
@@ -252,9 +249,9 @@ If something breaks after removal:
 1. **Immediate rollback:**
    ```bash
    git revert HEAD
-   npm install
-   npm run build
-   npm test
+   pnpm install
+   pnpm run build
+   pnpm test
    ```
 
 2. **Investigate:**
@@ -283,7 +280,7 @@ If something breaks after removal:
 7. **Peer Review** - Have deletions reviewed before merging
 8. **Monitor Production** - Watch for errors after deployment
 
-## When NOT to Use This Agent
+## When NOT to Use This Skill
 
 - During active feature development
 - Right before a production deployment

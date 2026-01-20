@@ -1,8 +1,6 @@
 ---
 name: doc-updater
 description: Documentation and codemap specialist. Use PROACTIVELY for updating codemaps and documentation. Runs /update-codemaps and /update-docs, generates docs/CODEMAPS/*, updates READMEs and guides.
-tools: Read, Write, Edit, Bash, Grep, Glob
-model: opus
 ---
 
 # Documentation & Codemap Specialist
@@ -53,7 +51,7 @@ For each module:
 - Extract exports (public API)
 - Map imports (dependencies)
 - Identify routes (API routes, pages)
-- Find database models (Supabase, Prisma)
+- Find database models (Drizzle, Prisma)
 - Locate queue/worker modules
 ```
 
@@ -134,20 +132,25 @@ Files to update:
 # Frontend Architecture
 
 **Last Updated:** YYYY-MM-DD
-**Framework:** Next.js 15.1.4 (App Router)
-**Entry Point:** website/src/app/layout.tsx
+**Framework:** Next.js 15.5.9 (App Router)
+**Entry Points:** apps/app/src/app/layout.tsx, apps/website/src/app/layout.tsx
 
 ## Structure
 
-website/src/
+apps/app/src/
 ├── app/                # Next.js App Router
-│   ├── api/           # API routes
-│   ├── markets/       # Markets pages
-│   ├── bot/           # Bot interaction
-│   └── creator-dashboard/
 ├── components/        # React components
 ├── hooks/             # Custom hooks
-└── lib/               # Utilities
+├── lib/               # Utilities
+├── providers/         # Providers
+└── utils/             # Helpers
+
+apps/website/src/
+├── app/                # Next.js App Router
+├── components/        # React components
+├── lib/               # Utilities
+├── providers/         # Providers
+└── services/          # API/services
 
 ## Key Components
 
@@ -159,14 +162,15 @@ website/src/
 
 ## Data Flow
 
-User → Markets Page → API Route → Supabase → Redis (optional) → Response
+User → Next.js Page → API (Hono/Workers) → Postgres (Neon) → Response
 
 ## External Dependencies
 
-- Next.js 15.1.4 - Framework
-- React 19.0.0 - UI library
-- Privy - Authentication
-- Tailwind CSS 3.4.1 - Styling
+- Next.js 15.5.9 - Framework
+- React 19.1.1 - UI library
+- Mantine 8 - UI components
+- TanStack Query 5 - Data fetching
+- Tailwind CSS 4 - Styling
 ```
 
 ### Backend Codemap (docs/CODEMAPS/backend.md)
@@ -174,27 +178,29 @@ User → Markets Page → API Route → Supabase → Redis (optional) → Respon
 # Backend Architecture
 
 **Last Updated:** YYYY-MM-DD
-**Runtime:** Next.js API Routes
-**Entry Point:** website/src/app/api/
+**Runtime:** Cloudflare Workers (Hono)
+**Entry Point:** apps/api/src/index.ts
 
 ## API Routes
 
 | Route | Method | Purpose |
 |-------|--------|---------|
-| /api/markets | GET | List all markets |
-| /api/markets/search | GET | Semantic search |
-| /api/market/[slug] | GET | Single market |
-| /api/market-price | GET | Real-time pricing |
+| /api/health | GET | Health check |
+| /api/auth/* | * | Authentication routes |
+| /api/* | * | Domain APIs (see apps/api/src/routes) |
 
 ## Data Flow
 
-API Route → Supabase Query → Redis (cache) → Response
+Hono Route → Drizzle → Postgres (Neon) → Response
 
 ## External Services
 
-- Supabase - PostgreSQL database
-- Redis Stack - Vector search
-- OpenAI - Embeddings
+- Neon - PostgreSQL database
+- Drizzle ORM - Typed queries
+- S3 - File storage
+- Resend - Email delivery
+- Twilio - SMS
+- Trigger.dev - Background jobs
 ```
 
 ### Integrations Codemap (docs/CODEMAPS/integrations.md)
@@ -203,23 +209,26 @@ API Route → Supabase Query → Redis (cache) → Response
 
 **Last Updated:** YYYY-MM-DD
 
-## Authentication (Privy)
-- Wallet connection (Solana, Ethereum)
-- Email authentication
+## Authentication (better-auth)
 - Session management
+- OAuth/email providers
 
-## Database (Supabase)
-- PostgreSQL tables
-- Real-time subscriptions
-- Row Level Security
+## Database (Neon + Drizzle)
+- PostgreSQL schema and migrations
+- Typed queries
 
-## Search (Redis + OpenAI)
-- Vector embeddings (text-embedding-ada-002)
-- Semantic search (KNN)
-- Fallback to substring search
+## Storage (S3)
+- File uploads and assets
 
-## Blockchain (Solana)
-- Wallet integration
+## Messaging (Resend + Twilio)
+- Email delivery
+- SMS notifications
+
+## Background Jobs (Trigger.dev)
+- Scheduled and async workflows
+
+## Payments (RevenueCat)
+- Subscription lifecycle
 - Transaction handling
 - Meteora CP-AMM SDK
 ```
@@ -237,17 +246,17 @@ Brief description
 
 \`\`\`bash
 # Installation
-npm install
+pnpm install
 
 # Environment variables
 cp .env.example .env.local
 # Fill in: OPENAI_API_KEY, REDIS_URL, etc.
 
 # Development
-npm run dev
+pnpm run dev
 
 # Build
-npm run build
+pnpm run build
 \`\`\`
 
 ## Architecture

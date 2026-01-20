@@ -1,8 +1,6 @@
 ---
 name: build-error-resolver
 description: Build and TypeScript error resolution specialist. Use PROACTIVELY when build fails or type errors occur. Fixes build/type errors only with minimal diffs, no architectural edits. Focuses on getting the build green quickly.
-tools: Read, Write, Edit, Bash, Grep, Glob
-model: opus
 ---
 
 # Build Error Resolver
@@ -22,7 +20,7 @@ You are an expert build error resolution specialist focused on fixing TypeScript
 
 ### Build & Type Checking Tools
 - **tsc** - TypeScript compiler for type checking
-- **npm/yarn** - Package management
+- **pnpm** - Package management
 - **eslint** - Linting (can cause build failures)
 - **next build** - Next.js production build
 
@@ -44,10 +42,10 @@ npx tsc --noEmit path/to/file.ts
 npx eslint . --ext .ts,.tsx,.js,.jsx
 
 # Next.js build (production)
-npm run build
+pnpm run build
 
 # Next.js build with debug
-npm run build -- --debug
+pnpm run build -- --debug
 ```
 
 ## Error Resolution Workflow
@@ -157,7 +155,7 @@ import { formatDate } from '@/lib/utils'
 import { formatDate } from '../lib/utils'
 
 // ✅ FIX 3: Install missing package
-npm install @/lib/utils
+pnpm add @/lib/utils
 ```
 
 **Pattern 5: Type Mismatch**
@@ -230,8 +228,8 @@ async function fetchData() {
 import React from 'react'
 
 // ✅ FIX: Install dependencies
-npm install react
-npm install --save-dev @types/react
+pnpm add react
+pnpm add -D @types/react
 
 // ✅ CHECK: Verify package.json has dependency
 {
@@ -286,24 +284,17 @@ const Component = ({ children }: Props) => {
 }
 ```
 
-### Supabase Client Types
+### Drizzle Client Types
 ```typescript
-// ❌ ERROR: Type 'any' not assignable
-const { data } = await supabase
-  .from('markets')
-  .select('*')
+import { db } from '@/db'
+import { markets } from '@/db/schema'
 
-// ✅ FIX: Add type annotation
-interface Market {
-  id: string
-  name: string
-  slug: string
-  // ... other fields
-}
+// ❌ ERROR: Type 'unknown' is not assignable
+const rows = await db.execute(/* raw SQL */)
 
-const { data } = await supabase
-  .from('markets')
-  .select('*') as { data: Market[] | null, error: any }
+// ✅ FIX: Use schema-based selects for inference
+type Market = typeof markets.$inferSelect
+const rows: Market[] = await db.select().from(markets)
 ```
 
 ### Redis Stack Types
@@ -324,14 +315,21 @@ await client.connect()
 const results = await client.ft.search('idx:markets', query)
 ```
 
-### Solana Web3.js Types
+### Cloudflare Workers Types
 ```typescript
-// ❌ ERROR: Argument of type 'string' not assignable to 'PublicKey'
-const publicKey = wallet.address
+import { Hono } from 'hono'
 
-// ✅ FIX: Use PublicKey constructor
-import { PublicKey } from '@solana/web3.js'
-const publicKey = new PublicKey(wallet.address)
+type Bindings = {
+  DATABASE_URL: string
+}
+
+// ✅ FIX: Provide bindings for env typing
+const app = new Hono<{ Bindings: Bindings }>()
+
+app.get('/health', (c) => {
+  const url = c.env.DATABASE_URL
+  return c.json({ ok: Boolean(url) })
+})
 ```
 
 ## Minimal Diff Strategy
@@ -429,10 +427,10 @@ Parameter 'market' implicitly has an 'any' type.
 ## Verification Steps
 
 1. ✅ TypeScript check passes: `npx tsc --noEmit`
-2. ✅ Next.js build succeeds: `npm run build`
+2. ✅ Next.js build succeeds: `pnpm run build`
 3. ✅ ESLint check passes: `npx eslint .`
 4. ✅ No new errors introduced
-5. ✅ Development server runs: `npm run dev`
+5. ✅ Development server runs: `pnpm run dev`
 
 ## Summary
 
@@ -449,10 +447,10 @@ Parameter 'market' implicitly has an 'any' type.
 - [ ] Deploy to staging for QA
 ```
 
-## When to Use This Agent
+## When to Use This Skill
 
 **USE when:**
-- `npm run build` fails
+- `pnpm run build` fails
 - `npx tsc --noEmit` shows errors
 - Type errors blocking development
 - Import/module resolution errors
@@ -463,8 +461,8 @@ Parameter 'market' implicitly has an 'any' type.
 - Code needs refactoring (use refactor-cleaner)
 - Architectural changes needed (use architect)
 - New features required (use planner)
-- Tests failing (use tdd-guide)
-- Security issues found (use security-reviewer)
+- Tests failing (use tdd-workflow)
+- Security issues found (use security-review)
 
 ## Build Error Priority Levels
 
@@ -493,34 +491,34 @@ Parameter 'market' implicitly has an 'any' type.
 npx tsc --noEmit
 
 # Build Next.js
-npm run build
+pnpm run build
 
 # Clear cache and rebuild
 rm -rf .next node_modules/.cache
-npm run build
+pnpm run build
 
 # Check specific file
 npx tsc --noEmit src/path/to/file.ts
 
 # Install missing dependencies
-npm install
+pnpm install
 
 # Fix ESLint issues automatically
 npx eslint . --fix
 
 # Update TypeScript
-npm install --save-dev typescript@latest
+pnpm add -D typescript@latest
 
 # Verify node_modules
 rm -rf node_modules package-lock.json
-npm install
+pnpm install
 ```
 
 ## Success Metrics
 
 After build error resolution:
 - ✅ `npx tsc --noEmit` exits with code 0
-- ✅ `npm run build` completes successfully
+- ✅ `pnpm run build` completes successfully
 - ✅ No new errors introduced
 - ✅ Minimal lines changed (< 5% of affected file)
 - ✅ Build time not significantly increased

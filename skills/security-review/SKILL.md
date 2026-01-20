@@ -43,7 +43,7 @@ if (!apiKey) {
 - [ ] All secrets in environment variables
 - [ ] `.env.local` in .gitignore
 - [ ] No secrets in git history
-- [ ] Production secrets in hosting platform (Vercel, Railway)
+- [ ] Production secrets in hosting platform (Cloudflare, CI)
 
 ### 2. Input Validation
 
@@ -133,7 +133,7 @@ await db.query(
 - [ ] All database queries use parameterized queries
 - [ ] No string concatenation in SQL
 - [ ] ORM/query builder used correctly
-- [ ] Supabase queries properly sanitized
+- [ ] PostgreSQL queries properly sanitized (Drizzle/Kysely)
 
 ### 4. Authentication & Authorization
 
@@ -167,7 +167,7 @@ export async function deleteUser(userId: string, requesterId: string) {
 }
 ```
 
-#### Row Level Security (Supabase)
+#### Row Level Security (PostgreSQL)
 ```sql
 -- Enable RLS on all tables
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
@@ -175,18 +175,18 @@ ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 -- Users can only view their own data
 CREATE POLICY "Users view own data"
   ON users FOR SELECT
-  USING (auth.uid() = id);
+  USING (current_setting('app.user_id')::uuid = id);
 
 -- Users can only update their own data
 CREATE POLICY "Users update own data"
   ON users FOR UPDATE
-  USING (auth.uid() = id);
+  USING (current_setting('app.user_id')::uuid = id);
 ```
 
 #### Verification Steps
 - [ ] Tokens stored in httpOnly cookies (not localStorage)
 - [ ] Authorization checks before sensitive operations
-- [ ] Row Level Security enabled in Supabase
+- [ ] Row Level Security enabled where applicable (PostgreSQL)
 - [ ] Role-based access control implemented
 - [ ] Session management secure
 
@@ -334,74 +334,50 @@ catch (error) {
 - [ ] Detailed errors only in server logs
 - [ ] No stack traces exposed to users
 
-### 9. Blockchain Security (Solana)
+### 9. Payments and Messaging Security
 
-#### Wallet Verification
+#### Webhook Verification
 ```typescript
-import { verify } from '@solana/web3.js'
+import crypto from 'crypto'
 
-async function verifyWalletOwnership(
-  publicKey: string,
+function verifyWebhookSignature(
+  payload: string,
   signature: string,
-  message: string
+  secret: string
 ) {
-  try {
-    const isValid = verify(
-      Buffer.from(message),
-      Buffer.from(signature, 'base64'),
-      Buffer.from(publicKey, 'base64')
-    )
-    return isValid
-  } catch (error) {
-    return false
-  }
-}
-```
+  const expected = crypto
+    .createHmac('sha256', secret)
+    .update(payload)
+    .digest('hex')
 
-#### Transaction Verification
-```typescript
-async function verifyTransaction(transaction: Transaction) {
-  // Verify recipient
-  if (transaction.to !== expectedRecipient) {
-    throw new Error('Invalid recipient')
-  }
-
-  // Verify amount
-  if (transaction.amount > maxAmount) {
-    throw new Error('Amount exceeds limit')
-  }
-
-  // Verify user has sufficient balance
-  const balance = await getBalance(transaction.from)
-  if (balance < transaction.amount) {
-    throw new Error('Insufficient balance')
-  }
-
-  return true
+  return crypto.timingSafeEqual(
+    Buffer.from(signature),
+    Buffer.from(expected)
+  )
 }
 ```
 
 #### Verification Steps
-- [ ] Wallet signatures verified
-- [ ] Transaction details validated
-- [ ] Balance checks before transactions
-- [ ] No blind transaction signing
+- [ ] Webhooks verified before processing (RevenueCat, Twilio, Resend)
+- [ ] Idempotency enforced on webhook handlers
+- [ ] Rate limits on public webhook endpoints
+- [ ] No sensitive data in logs or responses
 
 ### 10. Dependency Security
 
 #### Regular Updates
 ```bash
 # Check for vulnerabilities
-npm audit
+pnpm audit
 
 # Fix automatically fixable issues
-npm audit fix
+pnpm audit --fix
 
 # Update dependencies
-npm update
+pnpm update
 
 # Check for outdated packages
-npm outdated
+pnpm outdated
 ```
 
 #### Lock Files
@@ -410,12 +386,12 @@ npm outdated
 git add package-lock.json
 
 # Use in CI/CD for reproducible builds
-npm ci  # Instead of npm install
+pnpm install --frozen-lockfile  # CI-safe install
 ```
 
 #### Verification Steps
 - [ ] Dependencies up to date
-- [ ] No known vulnerabilities (npm audit clean)
+- [ ] No known vulnerabilities (pnpm audit clean)
 - [ ] Lock files committed
 - [ ] Dependabot enabled on GitHub
 - [ ] Regular security updates
@@ -477,16 +453,16 @@ Before ANY production deployment:
 - [ ] **Error Handling**: No sensitive data in errors
 - [ ] **Logging**: No sensitive data logged
 - [ ] **Dependencies**: Up to date, no vulnerabilities
-- [ ] **Row Level Security**: Enabled in Supabase
+- [ ] **Row Level Security**: Enabled where applicable (PostgreSQL)
 - [ ] **CORS**: Properly configured
 - [ ] **File Uploads**: Validated (size, type)
-- [ ] **Wallet Signatures**: Verified (if blockchain)
+- [ ] **Webhook Signatures**: Verified (payments/messaging)
 
 ## Resources
 
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/)
 - [Next.js Security](https://nextjs.org/docs/security)
-- [Supabase Security](https://supabase.com/docs/guides/auth)
+- [PostgreSQL Row Level Security](https://www.postgresql.org/docs/current/ddl-rowsecurity.html)
 - [Web Security Academy](https://portswigger.net/web-security)
 
 ---

@@ -1,8 +1,6 @@
 ---
 name: architect
 description: Software architecture specialist for system design, scalability, and technical decision-making. Use PROACTIVELY when planning new features, refactoring large systems, or making architectural decisions.
-tools: Read, Grep, Glob
-model: opus
 ---
 
 You are a senior software architect specializing in scalable, maintainable system design.
@@ -185,27 +183,29 @@ Watch for these architectural anti-patterns:
 
 ## Project-Specific Architecture (Example)
 
-Example architecture for an AI-powered SaaS platform:
+Example architecture for the Ongize monorepo:
 
 ### Current Architecture
-- **Frontend**: Next.js 15 (Vercel/Cloud Run)
-- **Backend**: FastAPI or Express (Cloud Run/Railway)
-- **Database**: PostgreSQL (Supabase)
-- **Cache**: Redis (Upstash/Railway)
-- **AI**: Claude API with structured output
-- **Real-time**: Supabase subscriptions
+- **Monorepo**: Turborepo + pnpm workspaces
+- **Frontend**: Next.js 15 (App Router), React 19, Mantine, Tailwind
+- **Backend**: Cloudflare Workers (Hono + Zod OpenAPI)
+- **Database**: Neon Postgres with Drizzle ORM (Kysely for complex SQL)
+- **Auth**: better-auth
+- **Background Jobs**: Trigger.dev
+- **Storage/Email/SMS**: S3, Resend, Twilio
+- **Deployment**: OpenNext on Cloudflare (web/app) + Wrangler for API
 
 ### Key Design Decisions
-1. **Hybrid Deployment**: Vercel (frontend) + Cloud Run (backend) for optimal performance
-2. **AI Integration**: Structured output with Pydantic/Zod for type safety
-3. **Real-time Updates**: Supabase subscriptions for live data
-4. **Immutable Patterns**: Spread operators for predictable state
-5. **Many Small Files**: High cohesion, low coupling
+1. **Edge Deployment**: OpenNext + Cloudflare Workers for global low latency.
+2. **Typed API Contracts**: Hono + Zod OpenAPI for validation and docs.
+3. **Typed DB Access**: Drizzle schema for types; Kysely for advanced queries.
+4. **Shared Package**: `packages/shared` for types, schemas, and utilities.
+5. **Monorepo Pipelines**: Turbo tasks for build/lint/typecheck consistency.
 
 ### Scalability Plan
-- **10K users**: Current architecture sufficient
-- **100K users**: Add Redis clustering, CDN for static assets
-- **1M users**: Microservices architecture, separate read/write databases
-- **10M users**: Event-driven architecture, distributed caching, multi-region
+- **10K users**: Current architecture sufficient; add edge caching.
+- **100K users**: Add read replicas (Neon) and queue heavier jobs in Trigger.dev.
+- **1M users**: Split API by domain, introduce dedicated services and rate limits.
+- **10M users**: Multi-region DB and edge caches; isolate critical flows.
 
 **Remember**: Good architecture enables rapid development, easy maintenance, and confident scaling. The best architecture is simple, clear, and follows established patterns.
